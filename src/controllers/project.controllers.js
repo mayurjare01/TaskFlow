@@ -138,7 +138,7 @@ const addMembersToProject = asyncHandler(async (req, res) => {
     throw new ApiError(404, "User does not exists");
   }
 
-  await ProjectMember.findByIdAndUpdate(
+  await ProjectMember.findOneAndUpdate(
     {
       user: new mongoose.Types.ObjectId(user._id),
       project: new mongoose.Types.ObjectId(projectId),
@@ -151,6 +151,7 @@ const addMembersToProject = asyncHandler(async (req, res) => {
     {
       new: true,
       upsert: true,
+      runValidators: true,
     },
   );
 
