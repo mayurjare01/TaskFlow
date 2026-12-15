@@ -1,15 +1,27 @@
 import { Router } from "express";
+
 import {
   login,
   logoutUser,
   registerUser,
   verifyEmail,
+  refreshAccessToken,
+  forgotPasswordRequest,
+  resetForgotPassword,
+  getCurrentUser,
+  changeCurrentPassword,
+  resendEmailVerification,
 } from "../controllers/auth.controllers.js";
+
 import { validate } from "../middlewares/validator.middleware.js";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
+
 import {
   userLoginValidator,
   userRegisterValidator,
+  userForgotPasswordValidator,
+  userResetForgotPasswordValidator,
+  userChangeCurrentPasswordValidator,
 } from "../validators/index.js";
 const router = Router();
 
