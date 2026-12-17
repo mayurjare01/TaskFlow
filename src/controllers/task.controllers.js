@@ -7,8 +7,6 @@ import { ApiError } from "../utils/api-error.js";
 import { asyncHandler } from "../utils/async-handler.js";
 import mongoose from "mongoose";
 import { AvailableUserRole, UserRolesEnum } from "../utils/constants.js";
-import { pipeline } from "nodemailer/lib/xoauth2/index.js";
-
 const getTasks = asyncHandler(async (req, res) => {
   const { projectId } = req.params;
   const project = await Project.findById(projectId);
@@ -20,7 +18,7 @@ const getTasks = asyncHandler(async (req, res) => {
   }).populate("assignedTo", "avatar username fullName");
 
   return res
-    .staus(201)
+    .status(200)
     .json(new ApiResponse(201, tasks, "Task fetched successfully"));
 });
 const createTask = asyncHandler(async (req, res) => {
@@ -35,7 +33,7 @@ const createTask = asyncHandler(async (req, res) => {
 
   const attachments = files.map((file) => {
     return {
-      url: `${process.env.SERVER_URL}/images/${file.originalname}`,
+      url: `${process.env.SERVER_URL}/images/${file.filename}`,
       mimetype: file.mimetype,
       size: file.size,
     };
@@ -54,7 +52,7 @@ const createTask = asyncHandler(async (req, res) => {
   });
 
   return res
-    .staus(201)
+    .status(201)
     .json(new ApiResponse(201, task, "Task created successfully"));
 });
 const getTaskById = asyncHandler(async (req, res) => {
@@ -74,10 +72,12 @@ const getTaskById = asyncHandler(async (req, res) => {
         as: "assignedTo",
         pipeline: [
           {
-            _id: 1,
-            username: 1,
-            fullName: 1,
-            avatar: 1,
+            $project: {
+              _id: 1,
+              username: 1,
+              fullName: 1,
+              avatar: 1,
+            },
           },
         ],
       },
@@ -134,19 +134,135 @@ const getTaskById = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, task[0], "Task fetched successfully"));
 });
 const updateTask = asyncHandler(async (req, res) => {
-  //chai
+  const { taskId } = req.params;
+  const { title, description, assignedTo, status } = req.body;
+
+  const task = await Task.findById(taskId);
+
+  if (!task) {
+    throw new ApiError(404, "Task not found");
+  }
+
+  const files = req.files || [];
+
+  const attachments = files.map((file) => ({
+    url: `${process.env.SERVER_URL}/images/${file.filename}`,
+    mimetype: file.mimetype,
+    size: file.size,
+  }));
+
+  const updatedTask = await Task.findByIdAndUpdate(
+    taskId,
+    {
+      $set: {
+        ...(title !== undefined && { title }),
+        ...(description !== undefined && { description }),
+        ...(assignedTo !== undefined && {
+          assignedTo: assignedTo
+            ? new mongoose.Types.ObjectId(assignedTo)
+            : null,
+        }),
+        ...(status !== undefined && { status }),
+      },
+      ...(attachments.length > 0 && {
+        $push: {
+          attachments: { $each: attachments },
+        },
+      }),
+    },
+    {
+      new: true,
+      runValidators: true,
+    },
+  );
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, updatedTask, "Task updated successfully"));
 });
 const deleteTask = asyncHandler(async (req, res) => {
-  //chai
+  const { taskId } = req.params;
+
+  const task = await Task.findById(taskId);
+
+  if (!task) {
+    throw new ApiError(404, "Task not found");
+  }
+
+  await Subtask.deleteMany({
+    task: new mongoose.Types.ObjectId(taskId),
+  });
+
+  await Task.findByIdAndDelete(taskId);
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, {}, "Task deleted successfully"));
 });
 const createSubTask = asyncHandler(async (req, res) => {
-  //chai
+  const { taskId } = req.params;
+  const { title } = req.body;
+
+  const task = await Task.findById(taskId);
+
+  if (!task) {
+    throw new ApiError(404, "Task not found");
+  }
+
+  const subtask = await Subtask.create({
+    title,
+    task: new mongoose.Types.ObjectId(taskId),
+    createdBy: new mongoose.Types.ObjectId(req.user._id),
+  });
+
+  return res
+    .status(201)
+    .json(new ApiResponse(201, subtask, "Subtask created successfully"));
 });
 const updateSubTask = asyncHandler(async (req, res) => {
-  //chai
+  const { subtaskId } = req.params;
+  const { title, isCompleted } = req.body;
+
+  const subtask = await Subtask.findById(subtaskId);
+
+  if (!subtask) {
+    throw new ApiError(404, "Subtask not found");
+  }
+
+  const updatedSubtask = await Subtask.findByIdAndUpdate(
+    subtaskId,
+    {
+      $set: {
+        ...(title !== undefined && { title }),
+        ...(isCompleted !== undefined && { isCompleted }),
+      },
+    },
+    {
+      new: true,
+      runValidators: true,
+    },
+  );
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(200, updatedSubtask, "Subtask updated successfully"),
+    );
 });
 const deleteSubTask = asyncHandler(async (req, res) => {
-  //chai
+  const { subtaskId } = req.params;
+
+  const subtask = await Subtask.findById(subtaskId);
+
+  if (!subtask) {
+    throw new ApiError(404, "Subtask not found");
+  }
+
+  await Subtask.findByIdAndDelete(subtaskId);
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, {}, "Subtask deleted successfully"));
 });
 
 export {
