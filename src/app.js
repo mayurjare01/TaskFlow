@@ -22,10 +22,12 @@ app.use(
 import healthCheckRouter from "./routes/healthcheck.routes.js";
 import authRouter from "./routes/auth.routes.js";
 import projectRouter from "./routes/projects.routes.js";
+import taskRouter from "./routes/tasks.routes.js";
 app.use("/api/v1/healthCheck", healthCheckRouter);
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/projects", projectRouter);
+app.use("/api/v1/tasks", taskRouter);
 app.get("/", (req, res) => {
-  res.send("Welcome to basecampy!");
+  res.send("Welcome to TaskFlow!");
 });
 export default app;
