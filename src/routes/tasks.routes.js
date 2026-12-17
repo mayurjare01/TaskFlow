@@ -16,11 +16,18 @@ import {
   validateProjectPermission,
 } from "../middlewares/auth.middleware.js";
 
+import {
+  createTaskValidator,
+  updateTaskValidator,
+  createSubTaskValidator,
+} from "../validators/index.js";
+
+import { validate } from "../middlewares/validator.middleware.js";
+
 import { AvailableUserRole, UserRolesEnum } from "../utils/constants.js";
 
 const router = Router();
 router.use(verifyJWT);
-
 router
   .route("/:projectId")
   .get(
@@ -32,6 +39,8 @@ router
       UserRolesEnum.ADMIN,
       UserRolesEnum.PROJECT_ADMIN,
     ]),
+    createTaskValidator(),
+    validate,
     createTask,
   );
 
@@ -46,6 +55,8 @@ router
       UserRolesEnum.ADMIN,
       UserRolesEnum.PROJECT_ADMIN,
     ]),
+    updateTaskValidator(),
+    validate,
     updateTask,
   )
   .delete(
@@ -63,6 +74,8 @@ router
       UserRolesEnum.ADMIN,
       UserRolesEnum.PROJECT_ADMIN,
     ]),
+    createSubTaskValidator(),
+    validate,
     createSubTask,
   );
 

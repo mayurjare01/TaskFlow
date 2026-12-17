@@ -1,5 +1,5 @@
 import { body } from "express-validator";
-import { AvailableUserRole } from "../utils/constants.js";
+import { AvailableUserRole, AvailableTaskStatus } from "../utils/constants.js";
 const userRegisterValidator = () => {
   return [
     body("email")
@@ -72,6 +72,39 @@ const addMembertoProjectValidator = () => {
   ];
 };
 
+const createTaskValidator = () => {
+  return [
+    body("title").trim().notEmpty().withMessage("Task title is required"),
+
+    body("description").optional().trim(),
+
+    body("assignedTo").optional().isMongoId().withMessage("Invalid user ID"),
+
+    body("status")
+      .optional()
+      .isIn(AvailableTaskStatus)
+      .withMessage("Invalid task status"),
+  ];
+};
+
+const updateTaskValidator = () => {
+  return [
+    body("title").optional().trim().notEmpty(),
+
+    body("description").optional().trim(),
+
+    body("assignedTo").optional().isMongoId(),
+
+    body("status").optional().isIn(AvailableTaskStatus),
+  ];
+};
+
+const createSubTaskValidator = () => {
+  return [
+    body("title").trim().notEmpty().withMessage("Subtask title is required"),
+  ];
+};
+
 export {
   userRegisterValidator,
   userLoginValidator,
@@ -80,4 +113,7 @@ export {
   userResetForgotPasswordValidator,
   createProjectValidator,
   addMembertoProjectValidator,
+  createTaskValidator,
+  updateTaskValidator,
+  createSubTaskValidator,
 };
