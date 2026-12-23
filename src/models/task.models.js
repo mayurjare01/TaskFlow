@@ -24,7 +24,7 @@ const taskSchema = new Schema(
     },
     status: {
       type: String,
-      enum: AvailableTaskStatues,
+      enum: AvailableTaskStatus,
       default: TaskStatusEnum.TODO,
     },
     attachments: {
@@ -41,4 +41,4 @@ const taskSchema = new Schema(
   { timestamps: true },
 );
 
-export const Tasks = mongoose.model("Task", taskSchema);
+export const Task = mongoose.model("Task", taskSchema);
