@@ -23,10 +23,12 @@ import healthCheckRouter from "./routes/healthcheck.routes.js";
 import authRouter from "./routes/auth.routes.js";
 import projectRouter from "./routes/projects.routes.js";
 import taskRouter from "./routes/tasks.routes.js";
+import notesRouter from "./routes/notes.routes.js";
 app.use("/api/v1/healthCheck", healthCheckRouter);
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/projects", projectRouter);
 app.use("/api/v1/tasks", taskRouter);
+app.use("/api/v1/notes", notesRouter);
 app.get("/", (req, res) => {
   res.send("Welcome to TaskFlow!");
 });
